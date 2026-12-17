@@ -1,0 +1,29 @@
+# VoidManager on Render (render.com): New > Blueprint > this repository.
+# - voidmanager-server: the phone page and the relay on their own https address; paste that address into
+#   VoidManager (Phone > Your VoidManager server).
+# - voidmanager-bot: the Discord bot (bot/). Paste the bot's token into DISCORD_TOKEN when Render asks.
+services:
+  - type: web
+    name: voidmanager-server
+    runtime: docker
+    plan: free
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeploy: true
+  - type: web
+    name: voidmanager-bot
+    runtime: node
+    plan: free
+    rootDir: bot
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: DISCORD_TOKEN
+        sync: false
+      - key: GITHUB_REPO
+        value: VoidManagerREAL/VoidManager
+      - key: NODE_VERSION
+        value: "22"
